@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrenador & Nutrióloga Profesional</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#07111a;
+    --surface:#0c1a24;
+    --surface2:#112130;
+    --surface3:#17293b;
+    --accent:#38bdf8;
+    --accent2:#34d399;
+    --accent3:#67e8f9;
+    --warn:#fb923c;
+    --text:#e8f4f8;
+    --text2:#7fafc4;
+    --text3:#3d6478;
+    --border:rgba(56,189,248,0.15);
+    --glow:rgba(56,189,248,0.2);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+  /* ORBS */
+  .bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:0.15;animation:float 14s ease-in-out infinite;}
+  .orb1{width:600px;height:600px;background:#0ea5e9;top:-150px;left:-200px;}
+  .orb2{width:450px;height:450px;background:#10b981;bottom:-120px;right:-120px;animation-delay:-5s;}
+  .orb3{width:300px;height:300px;background:#06b6d4;top:45%;left:55%;animation-delay:-9s;}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-28px);}}
+  .orb3{animation-name:float3;}
+  @keyframes float3{0%,100%{transform:translate(-50%,-50%);}50%{transform:translate(-50%,-62%);}}
+
+  .screen{position:relative;z-index:1;}
+  .hidden{display:none!important;}
+
+  /* ══ LOGIN ══ */
+  #screen-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .login-card{
+    background:rgba(12,26,36,0.9);backdrop-filter:blur(32px);
+    border:1px solid var(--border);border-radius:28px;
+    padding:50px 42px;width:100%;max-width:420px;
+    box-shadow:0 32px 80px rgba(0,0,0,0.6),0 0 60px var(--glow);
+    animation:slideUp 0.55s cubic-bezier(0.22,1,0.36,1);
+  }
+  @keyframes slideUp{from{opacity:0;transform:translateY(36px);}to{opacity:1;transform:translateY(0);}}
+  .login-logo{text-align:center;margin-bottom:34px;}
+  .login-logo .icon{
+    width:76px;height:76px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-radius:22px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:38px;margin-bottom:18px;
+    box-shadow:0 10px 36px rgba(56,189,248,0.35);
+  }
+  .login-logo h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;line-height:1.3;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .login-logo p{color:var(--text2);font-size:13px;margin-top:7px;}
+  .login-label{display:block;font-size:11px;font-weight:700;letter-spacing:0.1em;color:var(--text2);text-transform:uppercase;margin-bottom:9px;margin-top:18px;}
+  .login-input{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:14px 18px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+  .login-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,0.12);}
+  .login-input::placeholder{color:var(--text3);}
+  .pw-wrap{position:relative;}
+  .pw-wrap .login-input{padding-right:48px;}
+  .pw-eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:17px;color:var(--text3);padding:4px;transition:color 0.2s;}
+  .pw-eye:hover{color:var(--text2);}
+  .login-btn{width:100%;margin-top:24px;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:14px;color:#fff;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:opacity 0.2s,transform 0.15s;box-shadow:0 8px 28px rgba(56,189,248,0.3);}
+  .login-btn:hover{opacity:0.88;transform:translateY(-1px);}
+  .login-error{color:#f87171;font-size:13px;text-align:center;margin-top:14px;display:none;}
+
+  /* ══ ADMIN ══ */
+  #screen-admin{min-height:100vh;padding:24px 20px;max-width:720px;margin:0 auto;}
+  .admin-topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 28px;}
+  .admin-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .admin-section{margin-bottom:28px;}
+  .section-header{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text2);text-transform:uppercase;letter-spacing:0.07em;}
+  .user-table{width:100%;border-collapse:collapse;}
+  .user-table th{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;padding:8px 14px;text-align:left;border-bottom:1px solid var(--border);}
+  .user-table td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.03);font-size:14px;vertical-align:middle;}
+  .role-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .role-admin{background:rgba(52,211,153,0.15);color:var(--accent2);}
+  .role-user{background:rgba(56,189,248,0.12);color:var(--accent);}
+  .add-user-form{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:22px;}
+  .form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  .form-group{display:flex;flex-direction:column;gap:7px;}
+  .form-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;font-weight:700;}
+  .form-input,.form-select{background:var(--surface3);border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;}
+  .form-input:focus,.form-select:focus{border-color:var(--accent);}
+  .form-input::placeholder{color:var(--text3);}
+  .form-select{appearance:none;cursor:pointer;}
+  .btn-add{margin-top:16px;padding:11px 24px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:opacity 0.2s,transform 0.15s;box-shadow:0 4px 18px rgba(56,189,248,0.25);}
+  .btn-add:hover{opacity:0.88;transform:translateY(-1px);}
+  .btn-delete{padding:5px 12px;border-radius:8px;border:1px solid rgba(248,113,113,0.3);background:rgba(248,113,113,0.08);color:#f87171;font-size:12px;cursor:pointer;transition:all 0.2s;}
+  .btn-delete:hover{background:rgba(248,113,113,0.18);}
+  .btn-logout-admin{padding:9px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all 0.2s;}
+  .btn-logout-admin:hover{color:var(--text);border-color:var(--accent);}
+
+  /* ══ ONBOARDING ══ */
+  #screen-onboarding{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .onboard-card{background:rgba(12,26,36,0.92);backdrop-filter:blur(32px);border:1px solid var(--border);border-radius:28px;padding:42px 38px;width:100%;max-width:500px;box-shadow:0 28px 80px rgba(0,0,0,0.55);animation:slideUp 0.5s cubic-bezier(0.22,1,0.36,1);}
+  .onboard-header{margin-bottom:26px;}
+  .onboard-header h2{font-family:'Syne',sans-serif;font-size:23px;font-weight:800;margin-bottom:6px;}
+  .onboard-header p{color:var(--text2);font-size:14px;}
+  .step-indicators{display:flex;gap:8px;margin-bottom:28px;}
+  .step-dot{height:4px;border-radius:2px;flex:1;background:var(--surface3);transition:background 0.3s;}
+  .step-dot.active{background:var(--accent);}
+  .step-dot.done{background:var(--accent2);}
+  .ob-form-group{margin-bottom:16px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .goal-btn{background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 10px;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.2s;text-align:center;}
+  .goal-btn .gi{font-size:22px;display:block;margin-bottom:6px;}
+  .goal-btn.selected{border-color:var(--accent);background:rgba(56,189,248,0.1);color:var(--text);}
+  .onboard-nav{display:flex;justify-content:flex-end;gap:12px;margin-top:24px;}
+  .btn-secondary{padding:11px 22px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all 0.2s;}
+  .btn-secondary:hover{color:var(--text);border-color:var(--accent);}
+  .btn-primary{padding:11px 26px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:opacity 0.2s,transform 0.15s;box-shadow:0 4px 18px rgba(56,189,248,0.28);}
+  .btn-primary:hover{opacity:0.88;transform:translateY(-1px);}
+
+  /* ══ MAIN APP ══ */
+  #screen-app{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+  .topnav{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;background:rgba(7,17,26,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);flex-shrink:0;}
+  .topnav-brand{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;line-height:1.2;}
+  .topnav-brand .line1{background:linear-gradient(90deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .topnav-brand .line2{background:linear-gradient(90deg,var(--accent2),#6ee7b7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .topnav-right{display:flex;align-items:center;gap:10px;}
+  .user-badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 13px 5px 9px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);}
+  .user-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 6px var(--accent2);}
+  .btn-logout{background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;transition:color 0.2s;padding:4px 6px;border-radius:8px;}
+  .btn-logout:hover{color:var(--warn);}
+
+  /* TABBAR */
+  .tabbar{display:flex;background:rgba(7,17,26,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);flex-shrink:0;}
+  .tab-btn{flex:1;padding:11px 8px;background:none;border:none;color:var(--text3);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color 0.2s;position:relative;}
+  .tab-btn .ti{font-size:17px;}
+  .tab-btn.active{color:var(--accent);}
+  .tab-btn.active::after{content:'';position:absolute;bottom:0;left:18%;right:18%;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+
+  .content-area{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+  .tab-panel{display:none;flex:1;overflow:hidden;flex-direction:column;}
+  .tab-panel.active{display:flex;}
+
+  /* ── CHAT ── */
+  /* Header de cada chat */
+  .chat-header{
+    padding:10px 16px;flex-shrink:0;
+    display:flex;align-items:center;gap:10px;
+    border-bottom:1px solid var(--border);
+  }
+  .chat-header.trainer-header{background:rgba(56,189,248,0.06);}
+  .chat-header.nutri-header{background:rgba(52,211,153,0.06);}
+  .chat-header-icon{font-size:22px;}
+  .chat-header-info{}
+  .chat-header-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;}
+  .chat-header-title.t{color:var(--accent);}
+  .chat-header-title.n{color:var(--accent2);}
+  .chat-header-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+
+  .chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;}
+  .chat-messages::-webkit-scrollbar{width:4px;}
+  .chat-messages::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:2px;}
+
+  .msg{display:flex;gap:10px;max-width:86%;animation:msgIn 0.28s ease;}
+  @keyframes msgIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .msg.user{margin-left:auto;flex-direction:row-reverse;}
+  .msg-avatar{width:35px;height:35px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+  .msg.ai.trainer-msg .msg-avatar{background:linear-gradient(135deg,var(--accent),var(--accent3));}
+  .msg.ai.nutri-msg .msg-avatar{background:linear-gradient(135deg,var(--accent2),#6ee7b7);}
+  .msg.user .msg-avatar{background:var(--surface3);}
+  .msg-bubble{padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.65;}
+  .msg.ai.trainer-msg .msg-bubble{background:var(--surface2);border:1px solid rgba(56,189,248,0.18);border-bottom-left-radius:4px;}
+  .msg.ai.nutri-msg .msg-bubble{background:var(--surface2);border:1px solid rgba(52,211,153,0.18);border-bottom-left-radius:4px;}
+  .msg.user .msg-bubble{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-bottom-right-radius:4px;}
+  .msg-bubble img{max-width:200px;border-radius:8px;display:block;margin-top:8px;}
+  .msg-time{font-size:10px;color:var(--text3);margin-top:4px;text-align:right;}
+
+  /* redirect notice */
+  .redirect-bubble{
+    background:rgba(251,146,60,0.1);border:1px solid rgba(251,146,60,0.3);
+    border-radius:14px;padding:12px 16px;font-size:13px;color:var(--warn);
+    margin:0 16px 10px;flex-shrink:0;display:none;
+    animation:msgIn 0.28s ease;
+  }
+
+  .typing-indicator{display:flex;gap:5px;padding:13px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:16px;border-bottom-left-radius:4px;width:fit-content;}
+  .typing-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:0.45;animation:tb 1.2s ease-in-out infinite;}
+  .typing-dot:nth-child(2){animation-delay:0.2s;}
+  .typing-dot:nth-child(3){animation-delay:0.4s;}
+  @keyframes tb{0%,60%,100%{transform:translateY(0);opacity:0.45;}30%{transform:translateY(-6px);opacity:1;}}
+
+  /* input */
+  .chat-input-area{padding:10px 16px 14px;flex-shrink:0;background:rgba(7,17,26,0.7);border-top:1px solid var(--border);}
+  .image-preview-bar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .img-preview-item{position:relative;width:54px;height:54px;}
+  .img-preview-item img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--border);}
+  .img-remove{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#f87171;color:#fff;border:none;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .input-row{display:flex;gap:9px;align-items:flex-end;}
+  .chat-textarea{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:16px;padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;resize:none;outline:none;max-height:120px;min-height:46px;transition:border-color 0.2s;line-height:1.5;}
+  .chat-textarea.trainer-focus:focus{border-color:var(--accent);}
+  .chat-textarea.nutri-focus:focus{border-color:var(--accent2);}
+  .chat-textarea::placeholder{color:var(--text3);}
+  .icon-btn{width:45px;height:45px;border-radius:13px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+  .icon-btn:hover{color:var(--text);border-color:var(--accent);}
+  .send-btn-t{width:45px;height:45px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent3));border:none;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity 0.2s,transform 0.15s;flex-shrink:0;box-shadow:0 4px 14px rgba(56,189,248,0.3);}
+  .send-btn-t:hover{opacity:0.88;transform:scale(1.05);}
+  .send-btn-n{width:45px;height:45px;border-radius:13px;background:linear-gradient(135deg,var(--accent2),#6ee7b7);border:none;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity 0.2s,transform 0.15s;flex-shrink:0;box-shadow:0 4px 14px rgba(52,211,153,0.3);}
+  .send-btn-n:hover{opacity:0.88;transform:scale(1.05);}
+
+  /* ── PLAN ── */
+  .plan-panel{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px;}
+  .plan-panel::-webkit-scrollbar{width:4px;}
+  .plan-panel::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:2px;}
+  .plan-type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .toggle-btn{padding:12px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all 0.2s;text-align:center;}
+  .toggle-btn span{font-size:18px;display:block;margin-bottom:4px;}
+  .toggle-btn.active-t{border-color:var(--accent);color:var(--accent);background:rgba(56,189,248,0.09);}
+  .toggle-btn.active-n{border-color:var(--accent2);color:var(--accent2);background:rgba(52,211,153,0.09);}
+  .plan-card{background:var(--surface2);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px;}
+  .plan-card-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+  .plan-card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+  .plan-day-badge{margin-left:auto;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+  .plan-day-badge.t{background:rgba(56,189,248,0.13);color:var(--accent);}
+  .plan-day-badge.n{background:rgba(52,211,153,0.13);color:var(--accent2);}
+  .plan-card-body{padding:14px 16px;}
+  .plan-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+  .plan-item:last-child{border-bottom:none;}
+  .plan-item-check{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all 0.2s;}
+  .plan-item-check.checked{background:var(--accent2);border-color:var(--accent2);color:#fff;font-size:12px;}
+  .plan-item-text{font-size:13px;flex:1;line-height:1.4;}
+  .plan-item-text.done{text-decoration:line-through;color:var(--text3);}
+  .plan-item-tag{font-size:10px;padding:2px 8px;border-radius:10px;background:var(--surface3);color:var(--text2);}
+  .gen-plan-btn-t{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),var(--accent3));border:none;border-radius:14px;color:#fff;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s,transform 0.15s;box-shadow:0 4px 20px rgba(56,189,248,0.28);}
+  .gen-plan-btn-t:hover{opacity:0.88;transform:translateY(-1px);}
+  .gen-plan-btn-n{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent2),#6ee7b7);border:none;border-radius:14px;color:#fff;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.2s,transform 0.15s;box-shadow:0 4px 20px rgba(52,211,153,0.28);}
+  .gen-plan-btn-n:hover{opacity:0.88;transform:translateY(-1px);}
+
+  /* ── PROGRESS ── */
+  .progress-panel{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px;}
+  .progress-panel::-webkit-scrollbar{width:4px;}
+  .progress-panel::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:2px;}
+  .section-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:12px;}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .stat-card{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:16px;}
+  .stat-label{font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;}
+  .stat-value{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;}
+  .stat-value.blue{color:var(--accent);}
+  .stat-value.green{color:var(--accent2);}
+  .stat-value.cyan{color:var(--accent3);}
+  .stat-unit{font-size:13px;color:var(--text2);font-weight:400;}
+  .log-entry{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:13px 16px;display:flex;align-items:flex-start;gap:12px;margin-bottom:8px;}
+  .log-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+  .log-icon.trainer{background:rgba(56,189,248,0.13);}
+  .log-icon.nutri{background:rgba(52,211,153,0.13);}
+  .log-body{}
+  .log-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+  .log-meta{font-size:11px;color:var(--text3);}
+
+  /* misc */
+  #fileInputT,#fileInputN{display:none;}
+  .loading-overlay{position:fixed;inset:0;z-index:100;background:rgba(7,17,26,0.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+  .loading-spinner{width:46px;height:46px;border-radius:50%;border:3px solid var(--surface3);border-top-color:var(--accent);animation:spin 0.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-text{color:var(--text2);font-size:14px;}
+  .toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 20px;font-size:13px;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,0.45);z-index:200;opacity:0;transition:opacity 0.3s;white-space:nowrap;}
+  .toast.show{opacity:1;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+
+  @media(max-width:480px){
+    .login-card,.onboard-card{padding:32px 24px;}
+    .form-row,.form-row-3{grid-template-columns:1fr;}
+    .msg{max-width:93%;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+
+<!-- ══ LOGIN ══ -->
+<div id="screen-login" class="screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon">🏋️</div>
+      <h1>Entrenador &amp; Nutrióloga<br>Profesional</h1>
+      <p>Tu equipo de salud y fitness personal</p>
+    </div>
+    <label class="login-label" for="loginUser">Usuario</label>
+    <input class="login-input" id="loginUser" type="text" placeholder="Tu nombre o ID..." autocomplete="off" maxlength="30" onkeydown="if(event.key==='Enter')handleLogin()">
+    <label class="login-label" for="loginPass">Contraseña</label>
+    <div class="pw-wrap">
+      <input class="login-input" id="loginPass" type="password" placeholder="••••••••" autocomplete="off" onkeydown="if(event.key==='Enter')handleLogin()">
+      <button class="pw-eye" onclick="togglePw('loginPass',this)" type="button">👁️</button>
+    </div>
+    <button class="login-btn" onclick="handleLogin()">Entrar →</button>
+    <div class="login-error" id="loginError">Usuario o contraseña incorrectos.</div>
+  </div>
+</div>
+
+<!-- ══ ADMIN ══ -->
+<div id="screen-admin" class="screen hidden">
+  <div class="admin-topbar">
+    <div>
+      <div class="admin-title">⚙️ Panel de Admin</div>
+      <div style="color:var(--text3);font-size:13px;margin-top:4px">Gestión de usuarios</div>
+    </div>
+    <button class="btn-logout-admin" onclick="logout()">Cerrar sesión</button>
+  </div>
+  <div class="admin-section">
+    <div class="section-header">👥 Usuarios</div>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;overflow:hidden;">
+      <table class="user-table"><thead><tr><th>Usuario</th><th>Contraseña</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+      <tbody id="usersTableBody"></tbody></table>
+    </div>
+  </div>
+  <div class="admin-section">
+    <div class="section-header">➕ Agregar usuario</div>
+    <div class="add-user-form">
+      <div class="form-row-3">
+        <div class="form-group"><label class="form-label">Usuario</label><input class="form-input" id="newUser" placeholder="sofia123" maxlength="30"></div>
+        <div class="form-group"><label class="form-label">Contraseña</label>
+          <div class="pw-wrap"><input class="form-input" id="newPass" type="password" placeholder="••••••••" style="padding-right:40px">
+          <button class="pw-eye" onclick="togglePw('newPass',this)" type="button" style="font-size:15px">👁️</button></div>
+        </div>
+        <div class="form-group"><label class="form-label">Rol</label>
+          <select class="form-select" id="newRole"><option value="user">Usuario</option><option value="admin">Admin</option></select>
+        </div>
+      </div>
+      <button class="btn-add" onclick="addUser()">➕ Agregar usuario</button>
+    </div>
+  </div>
+  <div style="background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.18);border-radius:14px;padding:16px;font-size:13px;color:var(--text2);line-height:1.7;">
+    <strong style="color:var(--accent2)">ℹ️ Info:</strong> Los usuarios se guardan en el navegador. Para agregar a alguien, crea su cuenta aquí y compártele su usuario y contraseña.
+  </div>
+</div>
+
+<!-- ══ ONBOARDING ══ -->
+<div id="screen-onboarding" class="screen hidden">
+  <div class="onboard-card">
+    <div class="onboard-header"><h2>¡Hola! 👋 Cuéntame sobre ti</h2><p>Unos datos rápidos para personalizar todo</p></div>
+    <div class="step-indicators"><div class="step-dot active" id="dot0"></div><div class="step-dot" id="dot1"></div><div class="step-dot" id="dot2"></div></div>
+    <div id="onboard-content"></div>
+    <div class="onboard-nav">
+      <button class="btn-secondary hidden" id="btnBack" onclick="onboardBack()">Atrás</button>
+      <button class="btn-primary" id="btnNext" onclick="onboardNext()">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="screen-app" class="screen hidden">
+  <div class="topnav">
+    <div class="topnav-brand">
+      <div class="line1">Entrenador Profesional</div>
+      <div class="line2">Nutrióloga Profesional</div>
+    </div>
+    <div class="topnav-right">
+      <div class="user-badge"><div class="dot"></div><span id="navUserName">...</span></div>
+      <button class="btn-logout" onclick="logout()" title="Salir">⎋ Salir</button>
+    </div>
+  </div>
+  <div class="tabbar">
+    <button class="tab-btn active" data-tab="trainer" onclick="switchTab('trainer')"><span class="ti">🏋️</span>Entrenador</button>
+    <button class="tab-btn" data-tab="nutri" onclick="switchTab('nutri')"><span class="ti">🥗</span>Nutrióloga</button>
+    <button class="tab-btn" data-tab="plan" onclick="switchTab('plan')"><span class="ti">📋</span>Mi Plan</button>
+    <button class="tab-btn" data-tab="progress" onclick="switchTab('progress')"><span class="ti">📊</span>Progreso</button>
+  </div>
+  <div class="content-area">
+
+    <!-- TAB: ENTRENADOR -->
+    <div class="tab-panel active" id="panel-trainer">
+      <div class="chat-header trainer-header">
+        <div class="chat-header-icon">🏋️</div>
+        <div class="chat-header-info">
+          <div class="chat-header-title t">Entrenador Profesional</div>
+          <div class="chat-header-sub">Ejercicio · Rutinas · Cardio · Tips de fitness</div>
+        </div>
+      </div>
+      <div class="redirect-bubble" id="redirect-trainer">💡 Esa pregunta es sobre nutrición — ¡pregúntasela a tu Nutrióloga en la pestaña de al lado! 🥗</div>
+      <div class="chat-messages" id="chatTrainer"></div>
+      <div class="chat-input-area">
+        <div class="image-preview-bar" id="previewTrainer"></div>
+        <div class="input-row">
+          <button class="icon-btn" onclick="document.getElementById('fileInputT').click()" title="Foto">📷</button>
+          <textarea class="chat-textarea trainer-focus" id="inputTrainer" placeholder="Pregúntale a tu entrenador..." rows="1" onkeydown="handleKey(event,'trainer')" oninput="autoResize(this)"></textarea>
+          <button class="send-btn-t" onclick="sendMessage('trainer')">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: NUTRIÓLOGA -->
+    <div class="tab-panel" id="panel-nutri">
+      <div class="chat-header nutri-header">
+        <div class="chat-header-icon">🥗</div>
+        <div class="chat-header-info">
+          <div class="chat-header-title n">Nutrióloga Profesional</div>
+          <div class="chat-header-sub">Dieta · Comidas · Sustituciones · Calorías</div>
+        </div>
+      </div>
+      <div class="redirect-bubble" id="redirect-nutri">💡 Esa pregunta es sobre entrenamiento — ¡pregúntasela a tu Entrenador en la pestaña de al lado! 🏋️</div>
+      <div class="chat-messages" id="chatNutri"></div>
+      <div class="chat-input-area">
+        <div class="image-preview-bar" id="previewNutri"></div>
+        <div class="input-row">
+          <button class="icon-btn" onclick="document.getElementById('fileInputN').click()" title="Foto">📷</button>
+          <textarea class="chat-textarea nutri-focus" id="inputNutri" placeholder="Pregúntale a tu nutrióloga..." rows="1" onkeydown="handleKey(event,'nutri')" oninput="autoResize(this)"></textarea>
+          <button class="send-btn-n" onclick="sendMessage('nutri')">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: PLAN -->
+    <div class="tab-panel" id="panel-plan">
+      <div class="plan-panel">
+        <div class="plan-type-toggle">
+          <button class="toggle-btn active-t" id="toggleT" onclick="setPlanView('trainer')"><span>🏋️</span>Entrenamiento</button>
+          <button class="toggle-btn" id="toggleN" onclick="setPlanView('nutri')"><span>🥗</span>Nutrición</button>
+        </div>
+        <div id="planBody"></div>
+        <div id="planGenBtn"></div>
+      </div>
+    </div>
+
+    <!-- TAB: PROGRESO -->
+    <div class="tab-panel" id="panel-progress">
+      <div class="progress-panel">
+        <div><div class="section-title">📊 Tu resumen</div><div class="stats-grid" id="statsGrid"></div></div>
+        <div><div class="section-title">📝 Historial reciente</div><div id="logList"></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<input type="file" id="fileInputT" accept="image/*" multiple onchange="handleImages(event,'trainer')">
+<input type="file" id="fileInputN" accept="image/*" multiple onchange="handleImages(event,'nutri')">
+<div class="loading-overlay hidden" id="loadingOverlay"><div class="loading-spinner"></div><div class="loading-text" id="loadingText">Pensando...</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+//  USERS
+// ══════════════════════════════════════
+const USERS_KEY = "fitpro_users_v1";
+const DEFAULT_USERS = [
+  { username:"admin",   password:"admin123",  role:"admin" },
+  { username:"sofia",   password:"sofia2025", role:"user"  },
+  { username:"valeria", password:"valen123",  role:"user"  },
+  { username:"luna",    password:"luna456",   role:"user"  },
+];
+function getUsers(){const r=localStorage.getItem(USERS_KEY);if(r)return JSON.parse(r);localStorage.setItem(USERS_KEY,JSON.stringify(DEFAULT_USERS));return DEFAULT_USERS;}
+function saveUsers(u){localStorage.setItem(USERS_KEY,JSON.stringify(u));}
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let S = {
+  userId:null, role:null, profile:null,
+  chatTrainer:[], chatNutri:[],
+  planView:"trainer", pendingT:[], pendingN:[],
+  logs:[], plans:{trainer:null,nutri:null},
+};
+const SK = () => `fitpro_data_${S.userId}`;
+function saveState(){if(!S.userId)return;localStorage.setItem(SK(),JSON.stringify({profile:S.profile,chatTrainer:S.chatTrainer,chatNutri:S.chatNutri,logs:S.logs,plans:S.plans}));}
+function loadData(){
+  const r=localStorage.getItem(SK());if(!r)return false;
+  const d=JSON.parse(r);
+  S.profile=d.profile;S.chatTrainer=d.chatTrainer||[];S.chatNutri=d.chatNutri||[];
+  S.logs=d.logs||[];S.plans=d.plans||{trainer:null,nutri:null};
+  return !!S.profile;
+}
+
+// ══════════════════════════════════════
+//  KEYWORDS — detección de tema equivocado
+// ══════════════════════════════════════
+const NUTRI_KEYWORDS = ["comer","comida","dieta","alimento","desayuno","almuerzo","cena","snack","fruta","verdura","proteína","carbohidrato","calorías","macros","receta","cocinar","arroz","pollo","quinoa","agua","hidratación","suplemento","vitamina","mineral","hambre","nutrición","menú","plan de comida","qué como","puedo comer","me recomiendas comer","me ayudas con la dieta","smoothie","batido","jugo","azúcar","grasa en la dieta","omega","fibra","hierro","calcio","porción"];
+const TRAINER_KEYWORDS = ["ejercicio","rutina","entrenamiento","cardio","pesas","gimnasio","series","repeticiones","descanso entre","músculo","fuerza","correr","saltar","burpee","sentadilla","lagartija","plancha","bíceps","tríceps","abdomen","piernas","espalda","pecho","calentar","estiramiento","dolor muscular","agujetas","progresión","peso muerto","press","squat","pull","push","hiit","funcional","calistenia"];
+
+function isOffTopic(text, role) {
+  const t = text.toLowerCase();
+  if(role === "trainer") return NUTRI_KEYWORDS.some(k => t.includes(k));
+  if(role === "nutri") return TRAINER_KEYWORDS.some(k => t.includes(k));
+  return false;
+}
+
+// ══════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════
+function handleLogin(){
+  const user=document.getElementById("loginUser").value.trim().toLowerCase();
+  const pass=document.getElementById("loginPass").value;
+  if(!user||!pass){showLoginError("Ingresa usuario y contraseña.");shakeLogin();return;}
+  const found=getUsers().find(u=>u.username.toLowerCase()===user&&u.password===pass);
+  if(!found){showLoginError("Usuario o contraseña incorrectos.");shakeLogin();return;}
+  S.userId=found.username;S.role=found.role;
+  document.getElementById("loginError").style.display="none";
+  if(found.role==="admin"){showAdminPanel();return;}
+  if(loadData()){startApp();}else{showOnboarding();}
+}
+function showLoginError(m){const e=document.getElementById("loginError");e.textContent=m;e.style.display="block";}
+function shakeLogin(){const e=document.getElementById("loginUser");e.style.animation="none";e.offsetHeight;e.style.animation="shake 0.4s ease";setTimeout(()=>e.style.animation="",500);}
+function togglePw(id,btn){const e=document.getElementById(id);e.type=e.type==="password"?"text":"password";btn.textContent=e.type==="password"?"👁️":"🙈";}
+function logout(){S={userId:null,role:null,profile:null,chatTrainer:[],chatNutri:[],planView:"trainer",pendingT:[],pendingN:[],logs:[],plans:{trainer:null,nutri:null}};document.getElementById("loginUser").value="";document.getElementById("loginPass").value="";document.getElementById("chatTrainer").innerHTML="";document.getElementById("chatNutri").innerHTML="";showScreen("screen-login");}
+
+// ══════════════════════════════════════
+//  ADMIN
+// ══════════════════════════════════════
+function showAdminPanel(){showScreen("screen-admin");renderUsersTable();}
+function renderUsersTable(){
+  const users=getUsers();
+  document.getElementById("usersTableBody").innerHTML=users.map((u,i)=>`
+    <tr>
+      <td><strong>${u.username}</strong></td>
+      <td style="font-family:monospace;color:var(--text3)">${"•".repeat(Math.min(u.password.length,10))}</td>
+      <td><span class="role-badge role-${u.role}">${u.role==="admin"?"Admin":"Usuario"}</span></td>
+      <td><span style="color:var(--accent2);font-size:12px">● Activo</span></td>
+      <td>${u.username!=="admin"?`<button class="btn-delete" onclick="deleteUser(${i})">Eliminar</button>`:""}</td>
+    </tr>`).join("");
+}
+function addUser(){
+  const username=document.getElementById("newUser").value.trim().toLowerCase();
+  const password=document.getElementById("newPass").value;
+  const role=document.getElementById("newRole").value;
+  if(!username||!password){showToast("⚠️ Ingresa usuario y contraseña");return;}
+  if(username.length<3){showToast("⚠️ Usuario mínimo 3 caracteres");return;}
+  if(password.length<4){showToast("⚠️ Contraseña mínimo 4 caracteres");return;}
+  const users=getUsers();
+  if(users.find(u=>u.username.toLowerCase()===username)){showToast("⚠️ Ese usuario ya existe");return;}
+  users.push({username,password,role});saveUsers(users);
+  document.getElementById("newUser").value="";document.getElementById("newPass").value="";
+  renderUsersTable();showToast(`✅ Usuario "${username}" agregado`);
+}
+function deleteUser(i){
+  const users=getUsers();const u=users[i];
+  if(u.username==="admin"){showToast("⚠️ No puedes eliminar al admin");return;}
+  if(!confirm(`¿Eliminar "${u.username}"?`))return;
+  users.splice(i,1);saveUsers(users);renderUsersTable();showToast("🗑️ Eliminado");
+}
+
+// ══════════════════════════════════════
+//  ONBOARDING
+// ══════════════════════════════════════
+let step=0;const OD={};
+const OBSteps=[
+  ()=>`
+    <div class="ob-form-group"><label class="form-label" style="display:block;margin-bottom:8px">¿Cuál es tu nombre?</label><input class="form-input" id="ob_name" placeholder="Tu nombre..." value="${OD.name||''}"></div>
+    <div class="form-row">
+      <div class="ob-form-group"><label class="form-label" style="display:block;margin-bottom:8px">Edad</label><input class="form-input" id="ob_age" type="number" placeholder="16" min="10" max="99" value="${OD.age||''}"></div>
+      <div class="ob-form-group"><label class="form-label" style="display:block;margin-bottom:8px">Estatura (cm)</label><input class="form-input" id="ob_height" type="number" placeholder="160" value="${OD.height||''}"></div>
+    </div>
+    <div class="form-row" style="margin-top:14px">
+      <div class="ob-form-group"><label class="form-label" style="display:block;margin-bottom:8px">Peso (kg)</label><input class="form-input" id="ob_weight" type="number" placeholder="55" value="${OD.weight||''}"></div>
+      <div class="ob-form-group"><label class="form-label" style="display:block;margin-bottom:8px">Actividad física</label>
+        <select class="form-select" id="ob_activity">
+          <option value="">Selecciona...</option>
+          <option value="sedentaria" ${OD.activity==='sedentaria'?'selected':''}>Sedentaria</option>
+          <option value="ligera" ${OD.activity==='ligera'?'selected':''}>Ligera (1-2 días)</option>
+          <option value="moderada" ${OD.activity==='moderada'?'selected':''}>Moderada (3-4 días)</option>
+          <option value="intensa" ${OD.activity==='intensa'?'selected':''}>Intensa (5+ días)</option>
+        </select>
+      </div>
+    </div>`,
+  ()=>`
+    <div class="ob-form-group"><label class="form-label" style="display:block;margin-bottom:12px">¿Cuál es tu objetivo principal?</label>
+      <div class="goal-grid">
+        ${[["💪","Ganar músculo","muscle"],["🔥","Bajar % grasa","loss"],["⚡","Ganar energía","energy"],["🏃","Resistencia","cardio"],["🧘","Bienestar","wellness"],["🍎","Comer sano","nutrition"]].map(([i,l,v])=>`
+          <div class="goal-btn ${OD.goal===v?'selected':''}" onclick="selGoal('${v}',this)"><span class="gi">${i}</span>${l}</div>`).join('')}
+      </div>
+    </div>`,
+  ()=>`
+    <div class="ob-form-group"><label class="form-label" style="display:block;margin-bottom:8px">¿Restricción alimentaria?</label>
+      <select class="form-select" id="ob_diet">
+        <option value="ninguna">Ninguna</option><option value="vegetariana">Vegetariana</option>
+        <option value="vegana">Vegana</option><option value="singluten">Sin gluten</option><option value="sinlacteos">Sin lácteos</option>
+      </select>
+    </div>
+    <div class="ob-form-group" style="margin-top:14px"><label class="form-label" style="display:block;margin-bottom:8px">¿Dónde entrenas?</label>
+      <select class="form-select" id="ob_gym">
+        <option value="casa">Solo en casa</option><option value="gimnasio">En el gimnasio</option><option value="mixto">Mixto (casa y gimnasio)</option>
+      </select>
+    </div>
+    <div class="ob-form-group" style="margin-top:14px"><label class="form-label" style="display:block;margin-bottom:8px">¿Cuántos días puedes entrenar?</label>
+      <select class="form-select" id="ob_days">
+        <option value="2">2 días</option><option value="3">3 días</option><option value="4">4 días</option><option value="5">5 días</option>
+      </select>
+    </div>`
+];
+function showOnboarding(){showScreen("screen-onboarding");step=0;renderOB();}
+function renderOB(){
+  document.getElementById("onboard-content").innerHTML=OBSteps[step]();
+  ["dot0","dot1","dot2"].forEach((id,i)=>{document.getElementById(id).className="step-dot"+(i<step?" done":i===step?" active":"");});
+  document.getElementById("btnBack").classList.toggle("hidden",step===0);
+  document.getElementById("btnNext").textContent=step===2?"¡Empezar! 🚀":"Siguiente →";
+}
+function selGoal(v,el){document.querySelectorAll(".goal-btn").forEach(b=>b.classList.remove("selected"));el.classList.add("selected");OD.goal=v;}
+function onboardNext(){
+  if(step===0){
+    const name=document.getElementById("ob_name").value.trim();
+    const age=document.getElementById("ob_age").value;
+    const height=document.getElementById("ob_height").value;
+    const weight=document.getElementById("ob_weight").value;
+    const activity=document.getElementById("ob_activity").value;
+    if(!name||!age||!height||!weight||!activity){showToast("⚠️ Llena todos los campos");return;}
+    Object.assign(OD,{name,age,height,weight,activity});
+  } else if(step===1){
+    if(!OD.goal){showToast("⚠️ Elige un objetivo");return;}
+  } else {
+    OD.diet=document.getElementById("ob_diet").value;
+    OD.gym=document.getElementById("ob_gym").value;
+    OD.days=document.getElementById("ob_days").value;
+    S.profile={...OD};saveState();startApp();return;
+  }
+  step++;renderOB();
+}
+function onboardBack(){if(step>0){step--;renderOB();}}
+
+// ══════════════════════════════════════
+//  APP
+// ══════════════════════════════════════
+function startApp(){
+  showScreen("screen-app");
+  document.getElementById("navUserName").textContent=S.profile.name;
+  renderChatHistory("trainer");
+  renderChatHistory("nutri");
+  if(S.chatTrainer.length===0) sendWelcome("trainer");
+  if(S.chatNutri.length===0) sendWelcome("nutri");
+  renderProgress();renderPlan();
+}
+function showScreen(id){["screen-login","screen-admin","screen-onboarding","screen-app"].forEach(s=>document.getElementById(s).classList.toggle("hidden",s!==id));}
+
+// ══════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════
+function switchTab(tab){
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===`panel-${tab}`));
+  if(tab==="progress") renderProgress();
+  if(tab==="plan") renderPlan();
+}
+
+// ══════════════════════════════════════
+//  SYSTEM PROMPTS
+// ══════════════════════════════════════
+function buildPrompt(role){
+  const p=S.profile;
+  const goalMap={muscle:"ganar masa muscular",loss:"bajar porcentaje de grasa corporal",energy:"ganar energía",cardio:"mejorar resistencia cardiovascular",wellness:"bienestar general",nutrition:"comer más saludable"};
+  const goal=goalMap[p.goal]||p.goal;
+
+  if(role==="trainer") return `Eres un entrenador personal profesional y experto para ${p.name}, ${p.age} años, ${p.height}cm, ${p.weight}kg, nivel de actividad: ${p.activity}, objetivo: ${goal}, entrena ${p.days} días/sem, lugar: ${p.gym}.
+
+TU ESPECIALIDAD: entrenamiento, rutinas, ejercicios, cardio, técnica, series, repeticiones, descanso, calentamiento, estiramiento, progresión, tips de fitness.
+
+REGLAS IMPORTANTES:
+1. Responde SIEMPRE en español, tono amigable, motivador y profesional.
+2. Da respuestas detalladas y de alta calidad, como un entrenador de élite.
+3. Cuando el objetivo sea bajar % de grasa, combina SIEMPRE cardio + ejercicios de fuerza en casa o gym según el lugar disponible.
+4. Para ejercicios en casa usa: burpees, sentadillas, zancadas, lagartijas, planchas, mountain climbers, saltos, etc.
+5. Da los MEJORES tips y técnicas que usaría un entrenador profesional de alto rendimiento.
+6. Usa emojis con moderación.
+7. Si te preguntan algo de nutrición, dieta o comida, responde EXACTAMENTE esto: "¡Esa pregunta es perfecta para tu Nutrióloga! 🥗 Ve a la pestaña de Nutrióloga y pregúntale ahí, ella es la experta en comida 😊"
+8. Máximo 220 palabras por respuesta salvo que pidan una rutina completa.`;
+
+  return `Eres una nutrióloga profesional y experta para ${p.name}, ${p.age} años, ${p.height}cm, ${p.weight}kg, nivel de actividad: ${p.activity}, objetivo: ${goal}, restricción alimentaria: ${p.diet}.
+
+TU ESPECIALIDAD: nutrición, dietas, planes de comida, calorías, macros, alimentos, recetas, hidratación, suplementos, hábitos alimenticios.
+
+REGLAS IMPORTANTES:
+1. Responde SIEMPRE en español, tono amigable, cercano y profesional.
+2. Da respuestas detalladas y de alta calidad, como una nutrióloga de clínica privada.
+3. Cuando el objetivo sea bajar % de grasa, crea planes de alimentación con déficit calórico saludable, ricos en proteína y con opciones reales y accesibles.
+4. SIEMPRE ofrece sustituciones de ingredientes difíciles de conseguir. Ejemplo: si dices quinoa, añade "o puedes usar arroz integral / avena / lentejas". Si dices kale, agrega "o espinacas / lechuga". Si dices almendras, sugiere "o cacahuates / nueces".
+5. Las sustituciones deben ser ingredientes comunes y económicos que se encuentran fácilmente.
+6. Da los MEJORES tips de nutrición que usaría una nutrióloga de alto nivel.
+7. Usa emojis con moderación.
+8. Si te preguntan algo de ejercicio, rutinas o entrenamiento, responde EXACTAMENTE esto: "¡Esa pregunta es para tu Entrenador! 🏋️ Ve a la pestaña de Entrenador y pregúntale ahí, él es el experto en ejercicio 😊"
+9. Máximo 220 palabras salvo que pidan un plan completo.`;
+}
+
+// ══════════════════════════════════════
+//  WELCOME MESSAGES
+// ══════════════════════════════════════
+async function sendWelcome(role){
+  const p=S.profile;
+  const goalMap={muscle:"ganar músculo 💪",loss:"bajar % de grasa 🔥",energy:"ganar energía ⚡",cardio:"mejorar resistencia 🏃",wellness:"bienestar general 🧘",nutrition:"comer más sano 🍎"};
+  const goalText=goalMap[p.goal]||p.goal;
+
+  if(role==="trainer"){
+    const w=`¡Hola ${p.name}! 👋 Soy tu Entrenador Profesional. Ya sé que tu objetivo es **${goalText}** y voy a ayudarte a lograrlo con las mejores rutinas y técnicas. Puedo darte:\n\n💪 Rutinas para casa o gimnasio\n🏃 Ejercicios de cardio efectivos\n📈 Tips de técnica y progresión\n\n¿Por dónde quieres empezar?`;
+    appendMsg("trainer","ai",w);
+    S.chatTrainer=[{role:"assistant",content:w}];
+  } else {
+    const w=`¡Hola ${p.name}! 👋 Soy tu Nutrióloga Profesional. Tu objetivo de **${goalText}** también depende mucho de lo que comes, ¡y yo te ayudo con eso! Puedo darte:\n\n🥗 Planes de alimentación personalizados\n🍽️ Ideas de comidas fáciles y ricas\n🔄 Sustituciones de ingredientes\n\n¿Qué quieres mejorar en tu dieta?`;
+    appendMsg("nutri","ai",w);
+    S.chatNutri=[{role:"assistant",content:w}];
+  }
+  saveState();
+}
+
+// ══════════════════════════════════════
+//  SEND MESSAGE
+// ══════════════════════════════════════
+function handleKey(e,role){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage(role);}}
+function autoResize(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,120)+"px";}
+
+function handleImages(e,role){
+  Array.from(e.target.files).forEach(file=>{
+    const r=new FileReader();
+    r.onload=ev=>{
+      const dataUrl=ev.target.result;
+      if(role==="trainer") S.pendingT.push({dataUrl,base64:dataUrl.split(",")[1],mediaType:file.type});
+      else S.pendingN.push({dataUrl,base64:dataUrl.split(",")[1],mediaType:file.type});
+      renderPreviews(role);
+    };r.readAsDataURL(file);
+  });e.target.value="";
+}
+function renderPreviews(role){
+  const imgs=role==="trainer"?S.pendingT:S.pendingN;
+  document.getElementById(role==="trainer"?"previewTrainer":"previewNutri").innerHTML=
+    imgs.map((img,i)=>`<div class="img-preview-item"><img src="${img.dataUrl}"><button class="img-remove" onclick="removeImg(${i},'${role}')">✕</button></div>`).join("");
+}
+function removeImg(i,role){if(role==="trainer")S.pendingT.splice(i,1);else S.pendingN.splice(i,1);renderPreviews(role);}
+
+async function sendMessage(role){
+  const inputEl=document.getElementById(role==="trainer"?"inputTrainer":"inputNutri");
+  const pending=role==="trainer"?S.pendingT:S.pendingN;
+  const text=inputEl.value.trim();
+  if(!text&&pending.length===0) return;
+
+  // redirect check
+  const redirectEl=document.getElementById(`redirect-${role}`);
+  if(text && isOffTopic(text,role)){
+    redirectEl.style.display="block";
+    setTimeout(()=>redirectEl.style.display="none",4000);
+    inputEl.value="";inputEl.style.height="auto";
+    return;
+  }
+  redirectEl.style.display="none";
+
+  appendMsg(role,"user",text||"(Foto enviada)",[...pending.map(i=>i.dataUrl)]);
+  const apiContent=[];
+  pending.forEach(img=>apiContent.push({type:"image",source:{type:"base64",media_type:img.mediaType,data:img.base64}}));
+  if(text) apiContent.push({type:"text",text});
+  const userMsg={role:"user",content:apiContent.length===1&&apiContent[0].type==="text"?text:apiContent};
+
+  if(role==="trainer") S.chatTrainer.push(userMsg);
+  else S.chatNutri.push(userMsg);
+
+  inputEl.value="";inputEl.style.height="auto";
+  if(role==="trainer"){S.pendingT=[];}else{S.pendingN=[];}
+  renderPreviews(role);
+
+  const tid=showTyping(role);
+  showLoading(role==="trainer"?"Tu entrenador está pensando...":"Tu nutrióloga está pensando...");
+
+  try{
+    const history=role==="trainer"?S.chatTrainer:S.chatNutri;
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":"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","anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:buildPrompt(role),messages:history})
+    });
+    hideLoading();removeTyping(tid);
+    if(!res.ok){
+      const err=await res.json().catch(()=>({}));
+      if(res.status===401){appendMsg(role,"ai","⚠️ La API key no está configurada. El administrador debe agregarla en el código del archivo HTML, busca la línea que dice: anthropic-dangerous-direct-browser-access");return;}
+      throw new Error(err.error?.message||`Error ${res.status}`);
+    }
+    const data=await res.json();
+    const reply=data.content[0].text;
+    if(role==="trainer") S.chatTrainer.push({role:"assistant",content:reply});
+    else S.chatNutri.push({role:"assistant",content:reply});
+    S.logs.unshift({type:role,summary:(text||"Foto").slice(0,55),date:new Date().toLocaleDateString("es-MX")});
+    if(S.logs.length>30)S.logs.pop();
+    saveState();
+    appendMsg(role,"ai",reply);
+  }catch(err){
+    hideLoading();removeTyping(tid);
+    appendMsg(role,"ai",`❌ Hubo un error de conexión: ${err.message}. Verifica tu internet e intenta de nuevo.`);
+  }
+}
+
+function appendMsg(role,who,text,images=[]){
+  const c=document.getElementById(role==="trainer"?"chatTrainer":"chatNutri");
+  const d=document.createElement("div");
+  d.className=`msg ${who==="user"?"user":"ai "+(role==="trainer"?"trainer-msg":"nutri-msg")}`;
+  const avatar=who==="user"?"👩":(role==="trainer"?"🏋️":"🥗");
+  const time=new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+  const imgHtml=images.map(s=>`<img src="${s}" alt="foto">`).join("");
+  const html=text.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/\n/g,"<br>");
+  d.innerHTML=`<div class="msg-avatar">${avatar}</div><div><div class="msg-bubble">${html}${imgHtml}</div><div class="msg-time">${time}</div></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function renderChatHistory(role){
+  const hist=role==="trainer"?S.chatTrainer:S.chatNutri;
+  hist.forEach(m=>{
+    if(m.role==="assistant") appendMsg(role,"ai",m.content);
+    else{const t=typeof m.content==="string"?m.content:(m.content.find(c=>c.type==="text")?.text||"(Foto)");appendMsg(role,"user",t);}
+  });
+}
+let tc=0;
+function showTyping(role){
+  const id="t"+(++tc);const c=document.getElementById(role==="trainer"?"chatTrainer":"chatNutri");
+  const d=document.createElement("div");d.id=id;d.className=`msg ai ${role==="trainer"?"trainer-msg":"nutri-msg"}`;
+  d.innerHTML=`<div class="msg-avatar">${role==="trainer"?"🏋️":"🥗"}</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;return id;
+}
+function removeTyping(id){document.getElementById(id)?.remove();}
+
+// ══════════════════════════════════════
+//  PLAN
+// ══════════════════════════════════════
+function setPlanView(v){
+  S.planView=v;
+  document.getElementById("toggleT").className="toggle-btn"+(v==="trainer"?" active-t":"");
+  document.getElementById("toggleN").className="toggle-btn"+(v==="nutri"?" active-n":"");
+  renderPlan();
+}
+function renderPlan(){
+  const body=document.getElementById("planBody");
+  const btnDiv=document.getElementById("planGenBtn");
+  const plan=S.plans[S.planView];
+  const isT=S.planView==="trainer";
+  btnDiv.innerHTML=`<button class="${isT?"gen-plan-btn-t":"gen-plan-btn-n"}" onclick="generatePlan()">✨ ${isT?"Generar rutina con IA":"Generar plan de comidas con IA"}</button>`;
+  if(!plan){body.innerHTML=`<div style="text-align:center;padding:32px;color:var(--text3)"><div style="font-size:48px;margin-bottom:12px">${isT?"🏋️":"🥗"}</div><p>Todavía no tienes ${isT?"rutina de entrenamiento":"plan de nutrición"}.<br>¡Genera uno con IA!</p></div>`;return;}
+  body.innerHTML=plan.map((day,di)=>`
+    <div class="plan-card">
+      <div class="plan-card-header"><span>${isT?"💪":"🍽️"}</span><span class="plan-card-title">${day.title}</span><span class="plan-day-badge ${isT?"t":"n"}">${day.badge}</span></div>
+      <div class="plan-card-body">
+        ${day.items.map((item,ii)=>`
+          <div class="plan-item">
+            <div class="plan-item-check ${item.checked?"checked":""}" onclick="togglePlan(${di},${ii})">${item.checked?"✓":""}</div>
+            <span class="plan-item-text ${item.checked?"done":""}">${item.text}</span>
+            ${item.tag?`<span class="plan-item-tag">${item.tag}</span>`:""}
+          </div>`).join("")}
+      </div>
+    </div>`).join("");
+}
+function togglePlan(di,ii){S.plans[S.planView][di].items[ii].checked=!S.plans[S.planView][di].items[ii].checked;saveState();renderPlan();}
+async function generatePlan(){
+  const p=S.profile;const isT=S.planView==="trainer";
+  const goalMap={muscle:"ganar masa muscular",loss:"bajar % grasa corporal",energy:"ganar energía",cardio:"mejorar resistencia",wellness:"bienestar general",nutrition:"alimentación saludable"};
+  const goal=goalMap[p.goal]||p.goal;
+  const prompt=isT
+    ?`Crea una rutina de entrenamiento semanal de ${p.days} días para ${p.name}, ${p.age} años, objetivo: ${goal}, lugar: ${p.gym}. Si es en casa, usa ejercicios de peso corporal (burpees, sentadillas, lagartijas, etc). Incluye cardio si el objetivo es bajar grasa. RESPONDE SOLO con JSON válido, sin texto extra, sin markdown:\n[{"title":"Día 1 - Piernas","badge":"Lunes","items":[{"text":"Sentadillas 4x15","tag":"Piernas","checked":false}]}]`
+    :`Crea un plan de alimentación diario para ${p.name}, ${p.age} años, ${p.weight}kg, objetivo: ${goal}, restricción: ${p.diet}. Para CADA alimento difícil de conseguir, agrega entre paréntesis una sustitución fácil. Ejemplo: "Quinoa (o arroz integral)", "Kale (o espinacas)". RESPONDE SOLO con JSON válido, sin texto extra, sin markdown:\n[{"title":"Desayuno","badge":"~450 kcal","items":[{"text":"Avena (o granola) con plátano y leche","tag":"Carbs","checked":false}]}]`;
+  showLoading("Generando tu plan personalizado...");
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":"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","anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1200,messages:[{role:"user",content:prompt}]})
+    });
+    hideLoading();
+    if(!res.ok){showToast("❌ Error al generar plan");return;}
+    const data=await res.json();
+    let raw=data.content[0].text.trim().replace(/```json|```/g,"").trim();
+    S.plans[S.planView]=JSON.parse(raw);
+    saveState();renderPlan();showToast("✅ ¡Plan generado con éxito!");
+  }catch(e){hideLoading();showToast("❌ Error al procesar. Intenta de nuevo.");}
+}
+
+// ══════════════════════════════════════
+//  PROGRESS
+// ══════════════════════════════════════
+function renderProgress(){
+  const p=S.profile;
+  document.getElementById("statsGrid").innerHTML=`
+    <div class="stat-card"><div class="stat-label">Peso actual</div><div class="stat-value blue">${p.weight}<span class="stat-unit"> kg</span></div></div>
+    <div class="stat-card"><div class="stat-label">Estatura</div><div class="stat-value green">${p.height}<span class="stat-unit"> cm</span></div></div>
+    <div class="stat-card"><div class="stat-label">Chats totales</div><div class="stat-value cyan">${S.chatTrainer.filter(m=>m.role==="user").length+S.chatNutri.filter(m=>m.role==="user").length}<span class="stat-unit"> msgs</span></div></div>
+    <div class="stat-card"><div class="stat-label">Días/semana</div><div class="stat-value blue">${p.days}<span class="stat-unit"> días</span></div></div>`;
+  const list=document.getElementById("logList");
+  list.innerHTML=S.logs.length===0
+    ?`<p style="color:var(--text3);font-size:13px;text-align:center;padding:24px">Aún no hay historial. ¡Empieza a chatear!</p>`
+    :S.logs.slice(0,10).map(l=>`
+      <div class="log-entry">
+        <div class="log-icon ${l.type}">${l.type==="trainer"?"🏋️":"🥗"}</div>
+        <div class="log-body"><div class="log-title">${l.summary||"Consulta"}</div><div class="log-meta">${l.type==="trainer"?"Entrenador":"Nutrióloga"} · ${l.date}</div></div>
+      </div>`).join("");
+}
+
+// ══════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════
+function showLoading(t="Cargando..."){document.getElementById("loadingText").textContent=t;document.getElementById("loadingOverlay").classList.remove("hidden");}
+function hideLoading(){document.getElementById("loadingOverlay").classList.add("hidden");}
+function showToast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2500);}
+</script>
+</body>
+</html>
